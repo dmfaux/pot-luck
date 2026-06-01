@@ -1,0 +1,30 @@
+{
+  "name": "pot-luck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pot Luck — a friendly office sweepstake & league for the 2026 FIFA World Cup.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "convex run seed:seedTeams",
+    "test:logic": "node scripts/verify-logic.ts"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "convex": "^1.39.1",
+    "framer-motion": "^11.15.0",
+    "next": "^15.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.7",
+    "@types/react-dom": "^19.0.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3"
+  }
+}
