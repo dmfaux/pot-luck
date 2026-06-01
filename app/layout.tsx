@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BottomNav } from "@/components/BottomNav";
+import { SoccerBall } from "@/components/SoccerBall";
 
 // Distinctive type: a bold condensed "scoreboard" display face + a clean,
 // friendly body face. (Deliberately not Inter/Roboto/system.)
@@ -44,6 +45,7 @@ export default function RootLayout({
             <SiteHeader />
             <main className="flex-1 px-4 pb-28 pt-4">{children}</main>
             <BottomNav />
+            <SoccerBall />
           </div>
         </Providers>
       </body>
