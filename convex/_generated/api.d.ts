@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as draw from "../draw.js";
 import type * as helpers from "../helpers.js";
+import type * as insights from "../insights.js";
 import type * as meta from "../meta.js";
 import type * as players from "../players.js";
 import type * as results from "../results.js";
@@ -27,6 +28,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   draw: typeof draw;
   helpers: typeof helpers;
+  insights: typeof insights;
   meta: typeof meta;
   players: typeof players;
   results: typeof results;

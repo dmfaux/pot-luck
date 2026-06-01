@@ -6,6 +6,7 @@ import { cn } from "@/lib/ui";
 
 const ITEMS = [
   { href: "/", label: "Table", icon: "🏆", exact: true },
+  { href: "/buzz", label: "Buzz", icon: "🔮" },
   { href: "/draw", label: "Draw", icon: "🎲" },
   { href: "/groups", label: "Groups", icon: "🗂️" },
   { href: "/knockout", label: "Knockout", icon: "🏟️" },
@@ -16,7 +17,7 @@ export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-pitch-800/85 backdrop-blur-md">
-      <div className="mx-auto grid max-w-screen-sm grid-cols-5">
+      <div className="mx-auto grid max-w-screen-sm grid-cols-6">
         {ITEMS.map((item) => {
           const active = item.exact
             ? pathname === item.href

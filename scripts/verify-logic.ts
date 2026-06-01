@@ -14,6 +14,15 @@ import {
   type KnockoutMatchInput,
 } from "../lib/scoring.ts";
 import { dealDraw } from "../lib/draw.ts";
+import {
+  computePowerRankings,
+  rankByTotal,
+  applyAndDiff,
+  GROUP_WIN_GAIN,
+  GROUP_DRAW_GAIN,
+  GROUP_LOSS_GAIN,
+  FINAL_WIN_GAIN,
+} from "../lib/insights.ts";
 
 let failures = 0;
 function check(label: string, cond: boolean, detail?: unknown) {
@@ -132,6 +141,44 @@ for (const [count, seed] of [[1, 1], [3, 2], [5, 3], [7, 4], [12, 5], [13, 6], [
     { allOnce, perPotOk, totalOk, exact12, totals: totVals },
   );
 }
+
+console.log("\n[6] Insights — power rankings");
+const power = computePowerRankings([
+  { playerId: "p1", pots: [1, 1] },       // 4 + 4 = 8
+  { playerId: "p2", pots: [4, 3] },       // 1 + 2 = 3
+  { playerId: "p3", pots: [2, 2, 4] },    // 3 + 3 + 1 = 7
+]);
+const pwr = Object.fromEntries(power.map((r) => [r.playerId, r]));
+check("p1 index 8 (two Pot 1s)", pwr.p1.index === 8, pwr.p1.index);
+check("p2 index 3 (Pot 4 + Pot 3)", pwr.p2.index === 3, pwr.p2.index);
+check("p3 index 7 (Pot 2,2,4)", pwr.p3.index === 7, pwr.p3.index);
+check("rank order p1, p3, p2", power.map((r) => r.playerId).join(",") === "p1,p3,p2", power.map((r) => `${r.playerId}:${r.rank}`));
+check("p1 avg strength 4", pwr.p1.avgStrength === 4, pwr.p1.avgStrength);
+check("p3 pot breakdown 2×Pot2 1×Pot4", pwr.p3.potCounts[2] === 2 && pwr.p3.potCounts[4] === 1 && pwr.p3.potCounts[1] === 0, pwr.p3.potCounts);
+
+console.log("\n[7] Insights — what-if stakes");
+check("group win gain 4 (3 + 1 goal)", GROUP_WIN_GAIN === 4, GROUP_WIN_GAIN);
+check("group draw gain 1", GROUP_DRAW_GAIN === 1, GROUP_DRAW_GAIN);
+check("group loss gain 0", GROUP_LOSS_GAIN === 0, GROUP_LOSS_GAIN);
+check("final win gain 12 (champion over runner-up)", FINAL_WIN_GAIN === 12, FINAL_WIN_GAIN);
+
+const base = rankByTotal([
+  { playerId: "a", total: 10 },
+  { playerId: "b", total: 8 },
+  { playerId: "c", total: 8 },
+]);
+const baseRank = Object.fromEntries(base.map((r) => [r.playerId, r.rank]));
+check("base ranks a1, b2, c2 (tie shares)", baseRank.a === 1 && baseRank.b === 2 && baseRank.c === 2, base.map((r) => `${r.playerId}:${r.rank}`));
+
+const swing = applyAndDiff(base, { c: 5 }); // c 8 → 13, vaults the field
+check("c becomes leader", swing.leader === "c", swing.leader);
+check("drama = 3 (three one-place moves)", swing.drama === 3, swing.drama);
+const cMove = swing.movers.find((m) => m.playerId === "c");
+check("c climbs 2nd → 1st (+5)", !!cMove && cMove.fromRank === 2 && cMove.toRank === 1 && cMove.delta === 5, cMove);
+
+const flat = applyAndDiff(base, { a: 1 }); // a 10 → 11, nobody changes place
+check("points-only change ⇒ drama 0", flat.drama === 0, flat.drama);
+check("a still reported as a non-moving delta", flat.movers.some((m) => m.playerId === "a" && m.fromRank === m.toRank && m.delta === 1), flat.movers);
 
 console.log(`\n${failures === 0 ? "✅ ALL CHECKS PASSED" : `❌ ${failures} CHECK(S) FAILED`}\n`);
 process.exit(failures === 0 ? 0 : 1);

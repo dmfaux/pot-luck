@@ -44,7 +44,10 @@ export default function LeaderboardPage() {
       ) : !meta.drawLocked ? (
         <DrawPending count={players.length} names={players.map((p) => p.name)} />
       ) : (
-        <Leaderboard players={players} />
+        <>
+          <BuzzTeaser />
+          <Leaderboard players={players} />
+        </>
       )}
     </div>
   );
@@ -80,6 +83,21 @@ function DrawPending({ count, names }: { count: number; names: string[] }) {
         </div>
       </div>
     </div>
+  );
+}
+
+function BuzzTeaser() {
+  return (
+    <Link
+      href="/buzz"
+      className="card flex items-center justify-between gap-2 px-4 py-2.5 transition active:scale-[0.99]"
+    >
+      <span className="text-sm">
+        <span aria-hidden>🔮</span> <span className="font-semibold">Buzz</span>{" "}
+        <span className="text-white/50">— what&apos;s at stake &amp; the draw verdict</span>
+      </span>
+      <span className="text-lime">→</span>
+    </Link>
   );
 }
 
