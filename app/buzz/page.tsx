@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import { Avatar, EmptyState, GroupBadge, PointsBadge, SkeletonRows } from "@/components/ui";
+import { BuzzHelp } from "@/components/BuzzHelp";
 import { cn, ordinal } from "@/lib/ui";
 
 type PowerData = NonNullable<FunctionReturnType<typeof api.insights.powerRankings>>;
@@ -23,11 +24,14 @@ export default function BuzzPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="font-display text-3xl tracking-wide">Buzz</h1>
-        <p className="text-sm text-white/50">
-          The draw verdict and what&apos;s riding on every fixture.
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl tracking-wide">Buzz</h1>
+          <p className="text-sm text-white/50">
+            The draw verdict and what&apos;s riding on every fixture.
+          </p>
+        </div>
+        <BuzzHelp />
       </div>
 
       {loading ? (
@@ -146,6 +150,9 @@ function PowerRankings({ data, hideHeading }: { data: PowerData; hideHeading?: b
   const { rows, highlights } = data;
   const nameById = new Map(rows.map((r) => [r.playerId, r.name]));
   const maxRank = rows.reduce((m, r) => Math.max(m, r.rank), 0);
+  // Only crown a leader / tag an underdog when hands actually differ. If every
+  // hand ties (e.g. an even split), nobody is the top or the bottom of the pile.
+  const hasSpread = maxRank > 1;
 
   return (
     <section className="space-y-3">
@@ -177,8 +184,8 @@ function PowerRankings({ data, hideHeading }: { data: PowerData; hideHeading?: b
           <PowerRowItem
             key={r.playerId}
             row={r}
-            isTop={r.rank === 1}
-            isBottom={rows.length > 1 && r.rank === maxRank}
+            isTop={hasSpread && r.rank === 1}
+            isBottom={hasSpread && r.rank === maxRank}
           />
         ))}
       </ol>

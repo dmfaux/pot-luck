@@ -67,21 +67,28 @@ export const powerRankings = query({
       return { ...r, name: p.name, avatar: p.avatar ?? null };
     });
 
-    // Two playful superlatives for the header.
-    const heavyweight = [...rows].sort(
-      (a, b) => b.potCounts[1] - a.potCounts[1] || b.index - a.index,
-    )[0];
-    const underdog = [...rows].sort(
-      (a, b) => b.potCounts[4] - a.potCounts[4] || a.index - b.index,
-    )[0];
+    // Two playful superlatives for the header — but only when the field
+    // actually differs. If every hand holds the same pot mix (e.g. an even
+    // split), there's no standout: we show neither, and a single hand is never
+    // branded as both heavyweight AND underdog.
+    const pot1 = rows.map((r) => r.potCounts[1] ?? 0);
+    const pot4 = rows.map((r) => r.potCounts[4] ?? 0);
+    const pot1Varies = Math.max(...pot1) > Math.min(...pot1);
+    const pot4Varies = Math.max(...pot4) > Math.min(...pot4);
 
-    return {
-      rows,
-      highlights: {
-        heavyweightId: heavyweight?.potCounts[1] ? heavyweight.playerId : null,
-        underdogId: underdog?.potCounts[4] ? underdog.playerId : null,
-      },
-    };
+    const heavyweight = pot1Varies
+      ? [...rows].sort((a, b) => b.potCounts[1] - a.potCounts[1] || b.index - a.index)[0]
+      : null;
+    const underdog = pot4Varies
+      ? [...rows].sort((a, b) => b.potCounts[4] - a.potCounts[4] || a.index - b.index)[0]
+      : null;
+
+    const heavyweightId = heavyweight?.potCounts[1] ? heavyweight.playerId : null;
+    let underdogId = underdog?.potCounts[4] ? underdog.playerId : null;
+    // One big hand can top both pot extremes; if so, keep just the headline.
+    if (underdogId && underdogId === heavyweightId) underdogId = null;
+
+    return { rows, highlights: { heavyweightId, underdogId } };
   },
 });
 
