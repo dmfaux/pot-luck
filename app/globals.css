@@ -13,14 +13,19 @@ html {
 body {
   min-height: 100dvh;
   color: #e8edf7;
+  /* A floodlit night pitch: a lime-tinted glow up top (the stadium lights),
+     a soft turf-emerald wash, an edge vignette for depth, and a deep, slightly
+     petrol turf-green ground that keeps the navy UI surfaces in harmony. */
   background:
-    radial-gradient(1100px 560px at 50% -8%, rgba(200, 255, 60, 0.08), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(56, 189, 248, 0.06), transparent 55%),
-    linear-gradient(180deg, #0a0e1a 0%, #0b1122 60%, #090d18 100%);
+    radial-gradient(1100px 560px at 50% -8%, rgba(200, 255, 60, 0.10), transparent 60%),
+    radial-gradient(900px 520px at 100% -4%, rgba(110, 231, 183, 0.06), transparent 55%),
+    radial-gradient(140% 95% at 50% 32%, transparent 56%, rgba(0, 0, 0, 0.42)),
+    linear-gradient(180deg, #0a1712 0%, #0b1a13 52%, #060f0b 100%);
   background-attachment: fixed;
 }
 
-/* Faint vertical "pitch lines" for a stadium feel — very subtle. */
+/* Mown turf: alternating vertical mower stripes, kept very low-contrast so
+   text stays crisp. Two interleaved bands give the classic groundskeeper look. */
 body::before {
   content: "";
   position: fixed;
@@ -29,10 +34,10 @@ body::before {
   z-index: 0;
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.015) 0px,
-    rgba(255, 255, 255, 0.015) 1px,
-    transparent 1px,
-    transparent 64px
+    rgba(206, 255, 180, 0.024) 0px,
+    rgba(206, 255, 180, 0.024) 64px,
+    rgba(0, 0, 0, 0.05) 64px,
+    rgba(0, 0, 0, 0.05) 128px
   );
 }
 
