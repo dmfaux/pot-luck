@@ -221,7 +221,7 @@ function PreDraw({
               ? `${teamCount} nations, four pots, dealt live to ${playerCount} ${
                   playerCount === 1 ? "manager" : "managers"
                 } — each one revealed on stage. This locks the result.`
-              : "Add managers first — an admin can do this on the Admin page — then the ceremony can begin."}
+              : "No managers yet — players sign up on the Table tab, then the ceremony can begin."}
           </p>
           {isAdmin ? (
             <button

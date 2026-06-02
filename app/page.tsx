@@ -5,6 +5,8 @@ import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import { Avatar, EmptyState, MovementArrow, PointsBadge, SkeletonRows } from "@/components/ui";
+import { JoinLeague } from "@/components/JoinLeague";
+import { usePlayer } from "@/components/usePlayer";
 import { cn } from "@/lib/ui";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -23,7 +25,7 @@ export default function LeaderboardPage() {
           <p className="text-sm text-white/50">
             {meta?.drawLocked
               ? "Live standings — updates the moment a result lands."
-              : "The league table, ready for kick-off."}
+              : "Sign up before the draw — no password needed."}
           </p>
         </div>
         {meta?.goldenBootTeamId ? (
@@ -33,55 +35,18 @@ export default function LeaderboardPage() {
 
       {loading ? (
         <SkeletonRows rows={6} />
-      ) : players.length === 0 ? (
-        <EmptyState icon="🧑‍🤝‍🧑" title="No players yet">
-          An admin can add office members on the{" "}
-          <Link href="/admin" className="text-lime underline">
-            Admin
-          </Link>{" "}
-          page to get started.
-        </EmptyState>
       ) : !meta.drawLocked ? (
-        <DrawPending count={players.length} names={players.map((p) => p.name)} />
+        <JoinLeague players={players} />
+      ) : players.length === 0 ? (
+        <EmptyState icon="🧑‍🤝‍🧑" title="No players in this league">
+          The draw ran without anyone on the team sheet.
+        </EmptyState>
       ) : (
         <>
           <BuzzTeaser />
           <Leaderboard players={players} />
         </>
       )}
-    </div>
-  );
-}
-
-function DrawPending({ count, names }: { count: number; names: string[] }) {
-  return (
-    <div className="space-y-4">
-      <div className="card relative overflow-hidden p-6 text-center">
-        <div className="text-4xl">🎲</div>
-        <h2 className="mt-2 font-display text-2xl">The draw awaits</h2>
-        <p className="mx-auto mt-1 max-w-xs text-sm text-white/60">
-          {count} {count === 1 ? "player is" : "players are"} ready. Once an admin
-          runs the draw, teams are dealt and the points start counting.
-        </p>
-        <Link
-          href="/draw"
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 font-semibold text-pitch-900 shadow-glow transition active:scale-95"
-        >
-          Go to the Draw →
-        </Link>
-      </div>
-      <div className="card p-4">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/40">
-          On the team sheet
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {names.map((n) => (
-            <span key={n} className="chip">
-              {n}
-            </span>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
@@ -104,6 +69,7 @@ function BuzzTeaser() {
 type Row = FunctionReturnType<typeof api.players.list>[number];
 
 function Leaderboard({ players }: { players: Row[] }) {
+  const { playerId } = usePlayer();
   const maxRank = players.reduce((m, p) => Math.max(m, p.rank), 0);
   // Last place only exists once the table has separated. While everyone is tied
   // for the top (maxRank === 1, e.g. before any results land), nobody is last —
@@ -116,6 +82,7 @@ function Leaderboard({ players }: { players: Row[] }) {
         const isLeader = p.rank === 1;
         const isPodium = p.rank <= 3;
         const isSpoon = showSpoon && p.rank === maxRank;
+        const isMe = p._id === playerId;
         return (
           <li key={p._id}>
             <Link
@@ -149,6 +116,11 @@ function Leaderboard({ players }: { players: Row[] }) {
                 <div className="flex items-center gap-1.5">
                   {isPodium ? <span aria-hidden>{MEDALS[p.rank - 1]}</span> : null}
                   <span className="truncate font-semibold">{p.name}</span>
+                  {isMe ? (
+                    <span className="rounded bg-lime/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-lime">
+                      You
+                    </span>
+                  ) : null}
                   {p.hasGoldenBoot ? <span title="Golden Boot bonus">👟</span> : null}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-white/50">

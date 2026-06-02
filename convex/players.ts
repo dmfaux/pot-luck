@@ -67,6 +67,40 @@ export const list = query({
   },
 });
 
+/**
+ * Self-serve signup — no password, no account. Anyone can join until the draw
+ * is made, after which the roster is sealed. The name is the player's identity
+ * here, so it has to be unique (case-insensitive).
+ */
+export const signUp = mutation({
+  args: { name: v.string(), avatar: v.optional(v.string()) },
+  handler: async (ctx, { name, avatar }) => {
+    const settings = await getSettings(ctx);
+    if (settings?.drawLocked) {
+      throw new Error("The draw has been made — sign-ups are closed.");
+    }
+    const clean = name.trim();
+    if (!clean) throw new Error("Enter your name to join.");
+    if (clean.length > 24) {
+      throw new Error("That name is a bit long — keep it under 24 characters.");
+    }
+    const existing = await ctx.db.query("players").collect();
+    if (existing.some((p) => p.name.toLowerCase() === clean.toLowerCase())) {
+      throw new Error("That name's already taken — add a surname or initial.");
+    }
+    const id = await ctx.db.insert("players", {
+      name: clean,
+      avatar: avatar?.trim() || undefined,
+      createdAt: Date.now(),
+      totalPoints: 0,
+      rank: 0,
+      previousRank: 0,
+    });
+    await recomputeStandings(ctx);
+    return id;
+  },
+});
+
 /** Add an office member (admin only, before the draw is locked). */
 export const add = mutation({
   args: { name: v.string(), avatar: v.optional(v.string()), password: v.string() },
